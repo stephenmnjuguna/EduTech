@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { logRuntimeReadinessWarningsOnce } from "@/lib/server/runtime-readiness";
+import { isClerkPublishableKeyConfigured } from "@/lib/auth/post-auth-routing";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,5 +29,7 @@ export default function RootLayout({
 }>) {
   logRuntimeReadinessWarningsOnce();
   const content = <LayoutContent>{children}</LayoutContent>;
-  return <ClerkProvider>{content}</ClerkProvider>;
+  return isClerkPublishableKeyConfigured(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
+    ? <ClerkProvider>{content}</ClerkProvider>
+    : content;
 }

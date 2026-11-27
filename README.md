@@ -1,138 +1,64 @@
-# EduTech
+# SomaSpark
 
-EduTech is a gamified learning platform for logic and mathematics. Students learn through interactive challenges, mini-games, and curated educational videos, with progress tracking and skill mastery.
+SomaSpark is a learning project for mathematics, computational thinking, coding and AI literacy. The homepage hosts the Discovery Lab. Visitors can play four short activities, change their answers and take an idea into physical play. The lab uses temporary browser state and works without an account or database.
 
-## What’s included
+## Run locally
 
-- Course and lesson catalog with published/unpublished controls
-- Lesson videos, notes, and quizzes (multiple choice + short answer)
-- Game catalog with levels, attempts, and best scores
-- Student progress tracking (continue watching, streaks, completions)
-- Admin workflows for creating/editing courses and lessons
-- Mock data fallback when the database isn’t configured
+Use Node 24.15.0 and pnpm 9.15.2. In the prepared checkout, dependencies and the generated Prisma Client are already present.
 
-## Tech stack
-
-- Next.js 16 (App Router)
-- React 19
-- Prisma + PostgreSQL
-- Clerk authentication
-- Tailwind CSS
-
-## Getting started
-
-### Prerequisites
-
-- Node.js 20+
-- pnpm 9+
-- PostgreSQL (optional for local development)
-
-### Install
-
-```bash
-pnpm install
-```
-
-### Environment variables
-
-Create a `.env.local` with the following values:
-
-```bash
-# Database (optional; required for admin + persistence)
-DATABASE_URL="postgresql://USER:PASSWORD@POOLER_HOST:5432/DB"
-
-# Direct DB URL for Prisma migrate/seed (recommended for Neon)
-DIRECT_URL="postgresql://USER:PASSWORD@DIRECT_HOST:5432/DB"
-
-# Optional explicit override for migrate/seed commands
-MIGRATE_DATABASE_URL="postgresql://USER:PASSWORD@DIRECT_HOST:5432/DB"
-
-# Clerk (required for auth UI)
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_..."
-CLERK_SECRET_KEY="sk_..."
-NEXT_PUBLIC_APP_URL="https://your-domain.vercel.app"
-
-# Comma-separated list of admin emails
-ADMIN_EMAILS="admin@example.com,other@example.com"
-
-# Comma-separated list of teacher emails
-TEACHER_EMAILS="teacher@example.com,other-teacher@example.com"
-```
-
-Notes:
-- If `DATABASE_URL` is not set, the app serves mock data for courses, lessons, and games.
-- Admin pages require both `DATABASE_URL` and a user whose email appears in `ADMIN_EMAILS`.
-- Teacher workspace requires a signed-in staff account when DB is configured:
-  - `ADMIN_EMAILS` -> Admin role
-  - `TEACHER_EMAILS` -> Teacher role
-- Prisma migrate/seed uses `MIGRATE_DATABASE_URL` if set, otherwise `DIRECT_URL`, then `DATABASE_URL`.
-
-### Prisma (optional)
-
-```bash
-pnpm prisma:generate
-pnpm prisma:migrate
-pnpm db:seed
-```
-
-### Run locally
-
-```bash
+```sh
 pnpm dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000/`. Choose Discover for shapes, Explore for numbers, Build for instructions or Create for a sorting rule. The course library, teacher workspace and sign-in links lead to the inherited application. Its course catalog has a local fixture fallback. Identity and persistent features depend on configuration and authorization.
 
-## Scripts
+For a fresh checkout, install the lockfile with `pnpm install --frozen-lockfile`. The postinstall script generates Prisma Client. The Prisma CLI expects a datasource URL in its configuration even for code generation. Generating the client and migrating or seeding a database are separate operations.
 
-- `pnpm dev` — start the dev server
-- `pnpm build` — production build
-- `pnpm vercel-build` — Prisma generate, readiness gate, then Vercel-equivalent production build
-- `pnpm start` — start production server
-- `pnpm lint` — run ESLint
-- `pnpm prisma` — Prisma CLI
-- `pnpm prisma:generate` — generate Prisma client
-- `pnpm prisma:migrate` — run migrations
-- `pnpm prisma:studio` — open Prisma Studio
-- `pnpm db:seed` — seed the database
-- `pnpm readiness:check` — verify production env and deployment readiness
-- `pnpm readiness:check:strict` — strict readiness gate (fails on warnings)
-- `pnpm release:verify` — typecheck, unit tests, and production build
 
-## Project structure
+### Credential-free local setup
 
-- `src/app` — routes, pages, and API endpoints
-- `src/components` — shared UI components
-- `src/lib` — server helpers and utilities
-- `prisma` — schema, migrations, and seed script
-- `public` — static assets
+For public activity development without live services:
 
-## Vercel Deployment
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+MIGRATE_DATABASE_URL="postgresql://placeholder:placeholder@127.0.0.1:5432/somaspark_dev" pnpm prisma:generate
+pnpm dev
+```
 
-1. Import the GitHub repository into Vercel.
-2. Keep the framework preset as `Next.js`.
-3. The repo now pins the Vercel build command in `vercel.json`:
-   - `pnpm vercel-build`
-   - This runs `pnpm prisma:generate`, then production readiness checks, then `pnpm build`.
-   - Production Vercel deploys run readiness in strict mode.
-4. Configure environment variables in Vercel for both `Production` and `Preview` as needed:
-   - `DATABASE_URL` (pooled runtime URL)
-   - `DIRECT_URL` (direct DB URL) or `MIGRATE_DATABASE_URL`
-   - `NEXT_PUBLIC_APP_URL` (your production URL, optional if you rely on `VERCEL_PROJECT_PRODUCTION_URL`)
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_live_*` in production)
-   - `CLERK_SECRET_KEY` (`sk_live_*` in production)
-   - `ADMIN_EMAILS`, `TEACHER_EMAILS`
-5. Use a separate preview database if you want preview deployments to run Prisma migrations safely.
-6. Run migrations against a direct DB connection before production deploys:
-   - `MIGRATE_DATABASE_URL='postgresql://...' pnpm migrate:deploy:direct`
-7. Run release gates locally or in CI before shipping:
-   - `pnpm vercel-build`
-   - `pnpm release:verify`
-   - `pnpm readiness:check:strict`
-8. Verify runtime health after deploy:
-   - `/api/health` (liveness)
-   - `/api/health/ready` (config + DB readiness)
+The temporary datasource URL is only for Prisma Client generation.
+It does not establish a live database connection.
+Do not use it for migrations or seeding.
 
-## License
+If parallel tests are unstable, use single-worker validation:
 
-See `LICENSE`.
+```sh
+pnpm exec vitest run --maxWorkers=1 --no-file-parallelism
+```
+
+Live authentication and database persistence require
+separately configured development infrastructure.
+
+## Validate
+
+```sh
+pnpm exec tsc --noEmit --incremental false
+pnpm lint
+pnpm test:run
+pnpm build
+pnpm test:e2e:public
+git diff --check
+```
+
+The public browser suite uses Playwright Chromium. Use a credential-free checkout for local public checks. The database integration test is opt-in and requires a separate disposable database. For a production build on your machine, run `pnpm start` after `pnpm build`.
+
+## Project guide
+
+- [Product vision](docs/PRODUCT_VISION.md) explains who the activities serve and how to support shared play.
+- [Architecture](docs/ARCHITECTURE.md) describes the public activity engine and the inherited application.
+- [Roadmap](docs/ROADMAP.md) lists proposed work in priority order.
+- [Engineering log](docs/ENGINEERING_LOG.md) records foundation decisions. [Batch 02 handover](docs/REPAIR_BATCH_02_HANDOVER.md) contains the verification record.
+- The inherited [Clerk setup](CLERK_SETUP.md), [production checklist](docs/production-readiness.md) and [rendering notes](docs/RENDERING.md) describe the platform services.
+
+## Attribution
+
+SomaSpark builds on the inherited EduTech / LearnBridge application. Original software copyright (c) 2026 Bryan. The original [MIT License](LICENSE) applies.

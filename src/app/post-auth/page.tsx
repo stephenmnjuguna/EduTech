@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import {
   getPostAuthRedirectTarget,
   normalizeAppRedirectPath,
@@ -37,6 +38,8 @@ export default async function PostAuthPage({ searchParams }: PostAuthPageProps) 
     postAuthPath: postAuthRedirectUrl,
     requestedPath,
   });
+
+  if (authState.status === "disabled") redirect(target);
 
   return (
     <PostAuthRedirectClient

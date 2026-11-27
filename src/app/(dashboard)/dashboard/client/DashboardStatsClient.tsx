@@ -22,7 +22,7 @@ const fallbackStats: DashboardStats = {
 
 export default function DashboardStatsClient() {
   const router = useRouter();
-  const [stats, setStats] = useState<DashboardStats>(fallbackStats);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,6 +35,7 @@ export default function DashboardStatsClient() {
           cache: "no-store",
           signal: controller.signal,
         });
+        if (cancelled) return;
         if (response.status === 401) {
           router.replace(buildSignInRedirectUrl("/dashboard"));
           return;
@@ -50,7 +51,9 @@ export default function DashboardStatsClient() {
         if (cancelled) {
           return;
         }
-        setStats({ ...fallbackStats, isFallbackData: true });
+        setStats(fallbackStats);
+      } finally {
+        clearTimeout(timeout);
       }
     };
 
@@ -62,6 +65,8 @@ export default function DashboardStatsClient() {
       controller.abort();
     };
   }, [router]);
+
+  if (!stats) return <p role="status">Loading learning statistics…</p>;
 
   const badges = getLearnerBadgesFromStats(stats);
   const nextMission = getLearnerRecommendationFromStats(stats);
