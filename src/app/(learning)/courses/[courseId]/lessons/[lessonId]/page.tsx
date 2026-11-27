@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import LearnerRouteAuthBridge from "@/components/auth/LearnerRouteAuthBridge";
 import SiteHeader from "@/components/shared/SiteHeader";
 import MissionArtwork from "@/components/shared/MissionArtwork";
-import LessonArtifactPanel from "@/components/learning/LessonArtifactPanel";
 import LessonProgressPanel from "@/components/learning/LessonProgressPanel";
 import { buildSignInRedirectUrl } from "@/lib/auth/post-auth-routing";
 import { getAuthStateWithTimeout } from "@/lib/server/auth";
@@ -234,7 +233,6 @@ export default async function LessonPage({ params }: LessonPageProps) {
               priority
             />
             <LessonProgressPanel lessonId={lesson.id} clerkEnabled={isClerkConfigured} />
-            <LessonArtifactPanel lessonId={lesson.id} clerkEnabled={isClerkConfigured} />
 
             <div className="glass-shell rounded-[2.1rem] border border-white/70 p-6 shadow-[0_18px_48px_rgba(15,23,42,0.08)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">

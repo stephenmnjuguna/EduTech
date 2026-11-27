@@ -11,14 +11,13 @@ import {
 import { buildSignInRedirectUrl } from "@/lib/auth/post-auth-routing";
 import type { DashboardStats } from "@/lib/server/data";
 
-const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
 const statsRequestTimeoutMs = 3_800;
 const fallbackStats: DashboardStats = {
   continueWatching: null,
   completedTotal: 0,
   completedThisWeek: 0,
   streakDays: 0,
-  mastery: { ai: 0, coding: 0, math: 0 },
+  isFallbackData: true,
 };
 
 export default function DashboardStatsClient() {
@@ -64,30 +63,18 @@ export default function DashboardStatsClient() {
     };
   }, [router]);
 
-  const aiMastery = clampPercent(stats.mastery?.ai ?? 0);
-  const codingMastery = clampPercent(stats.mastery?.coding ?? 0);
-  const mathMastery = clampPercent(stats.mastery?.math ?? 0);
   const badges = getLearnerBadgesFromStats(stats);
   const nextMission = getLearnerRecommendationFromStats(stats);
-  const dailyGoalMinutes = stats.completedTotal > 0 ? 20 : 10;
-  const todayProgressEstimate = Math.min(
-    dailyGoalMinutes,
-    stats.completedThisWeek * 6 +
-      Math.round((stats.continueWatching?.watchPercent ?? 0) / 15) +
-      (stats.streakDays > 0 ? 2 : 0),
-  );
-  const dailyGoalPercent = clampPercent(
-    Math.round((todayProgressEstimate / dailyGoalMinutes) * 100),
-  );
-
   return (
     <div className="space-y-6">
       {stats.isFallbackData && (
         <div className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-800">
-          Data may be delayed
+          Learning statistics are currently unavailable
         </div>
       )}
 
+      {!stats.isFallbackData && (
+      <>
       <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
         <article className="rounded-[2.5rem] border border-white/10 bg-[linear-gradient(145deg,#07142d_0%,#0f2356_32%,#14346f_62%,#0b1f4d_100%)] p-6 text-white shadow-skyline md:p-8">
           <MissionArtwork
@@ -159,14 +146,14 @@ export default function DashboardStatsClient() {
                 Your dashboard is ready for the first mission.
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-white/72">
-                Start one course and this space will begin tracking mastery, streaks, and what to
-                open next.
+                Explore a course and build your understanding through learning activities.
+                Your recorded lesson progress will appear here.
               </p>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 {[
-                  { label: "AI concepts", value: `${aiMastery}%` },
-                  { label: "Coding skills", value: `${codingMastery}%` },
-                  { label: "Maths fluency", value: `${mathMastery}%` },
+                  { label: "AI literacy", value: "Not assessed" },
+                  { label: "Coding skills", value: "Not assessed" },
+                  { label: "Mathematics", value: "Not assessed" },
                 ].map((item) => (
                   <div
                     key={item.label}
@@ -192,27 +179,18 @@ export default function DashboardStatsClient() {
         </article>
 
         <div className="space-y-6">
-          <article className="glass-shell rounded-[2.2rem] border border-white/70 p-6 shadow-[0_20px_56px_rgba(15,23,42,0.08)]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
-              Daily quest
+          <article className="glass-shell rounded-[2.2rem] border border-white/70 p-6">
+            <h2 className="text-xl font-semibold text-slate-950">
+              Learning activity
+            </h2>
+            <p className="mt-3 text-3xl font-semibold text-slate-950">
+              {stats.completedThisWeek}
             </p>
-            <p
-              className="mt-2 text-2xl font-semibold text-slate-950"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Reach {dailyGoalMinutes} focus minutes today
+            <p className="mt-2 text-sm text-slate-600">
+              Lessons completed this week.
             </p>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Estimated from lesson completion, recent watch progress, and streak momentum.
-            </p>
-            <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,#0b1f4d_0%,#0f2356_42%,#22c55e_100%)] transition-all"
-                style={{ width: `${dailyGoalPercent}%` }}
-              />
-            </div>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              {todayProgressEstimate} / {dailyGoalMinutes} min
+            <p className="mt-3 text-sm text-slate-600">
+              Take your time, explore, and learn at your own pace.
             </p>
           </article>
 
@@ -235,56 +213,19 @@ export default function DashboardStatsClient() {
         </div>
       </section>
 
-      <section className="glass-shell rounded-[2.35rem] border border-white/70 p-6 shadow-[0_20px_56px_rgba(15,23,42,0.08)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
-              Mastery map
-            </p>
-            <h2
-              className="mt-2 text-2xl font-semibold text-slate-950"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              AI, coding, and maths stay visible in one learner view.
-            </h2>
-          </div>
-          <span className="rounded-full border border-slate-200 bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
-            Live growth view
-          </span>
-        </div>
+      <section className="glass-shell rounded-[2.35rem] border border-white/70 p-6">
+        <h2 className="text-2xl font-semibold text-slate-950">
+          Learning competencies
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Lesson completion and demonstrated understanding are different.
+          Competency assessments are not yet available.
+        </p>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {[
-            {
-              label: "AI concepts",
-              value: aiMastery,
-              barClass: "from-emerald-300 via-lime-200 to-emerald-100",
-              panelClass: "border-emerald-100 bg-emerald-50/88",
-            },
-            {
-              label: "Coding skills",
-              value: codingMastery,
-              barClass: "from-sky-300 via-cyan-200 to-blue-100",
-              panelClass: "border-sky-100 bg-sky-50/88",
-            },
-            {
-              label: "Math skills",
-              value: mathMastery,
-              barClass: "from-amber-300 via-yellow-200 to-amber-100",
-              panelClass: "border-amber-100 bg-amber-50/88",
-            },
-          ].map((metric) => (
-            <article
-              key={metric.label}
-              className={`rounded-[1.6rem] border p-5 ${metric.panelClass}`}
-            >
-              <p className="text-sm font-semibold text-slate-800">{metric.label}</p>
-              <p className="mt-2 text-3xl font-semibold text-slate-950">{metric.value}%</p>
-              <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/70">
-                <div
-                  className={`h-full rounded-full bg-gradient-to-r ${metric.barClass}`}
-                  style={{ width: `${metric.value}%` }}
-                />
-              </div>
+          {["AI literacy", "Computational thinking", "Mathematics"].map((domain) => (
+            <article key={domain} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h3 className="font-semibold text-slate-800">{domain}</h3>
+              <p className="mt-2 text-sm text-slate-600">Not yet assessed</p>
             </article>
           ))}
         </div>
@@ -346,7 +287,7 @@ export default function DashboardStatsClient() {
             <p className="mt-2 text-sm leading-6 text-slate-600">
               {stats.streakDays === 0
                 ? "Complete one lesson to begin your streak."
-                : "Keep it alive by finishing one more lesson today."}
+                : "Return whenever you are ready to continue learning."}
             </p>
           </article>
 
@@ -366,6 +307,13 @@ export default function DashboardStatsClient() {
           </article>
         </div>
       </section>
+      </>
+      )}
+      {stats.isFallbackData && (
+        <Link href="/courses" className="inline-flex min-h-12 items-center rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white">
+          Browse learning activities
+        </Link>
+      )}
     </div>
   );
 }

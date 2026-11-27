@@ -8,7 +8,6 @@ import {
   buildTeacherAlignmentRecommendations,
   getCourseCurriculumPlan,
 } from "@/lib/curriculum/learning-path";
-import RecentArtifactsPanel from "@/components/teacher/RecentArtifactsPanel";
 import type { CourseOverview } from "@/lib/server/data";
 import type {
   LearnerProgressStatus,
@@ -1517,7 +1516,6 @@ export default function TeacherWorkspaceClient({
               </div>
             </div>
 
-            <RecentArtifactsPanel classId={activeClassId} />
           </div>
         )}
 
