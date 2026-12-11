@@ -98,7 +98,7 @@ export default function ActivityExperiment({ activity }: { activity: Activity })
   }
 
   return (
-    <form className={s.experiment} onSubmit={submit} onReset={() => setFeedback(null)} onChange={() => setFeedback(null)}>
+    <form className={s.experiment} aria-describedby={`${activity.id}-instruction`} onSubmit={submit} onReset={() => setFeedback(null)} onChange={() => setFeedback(null)}>
       <ActivityControls activity={activity} />
       <div className={s.actions}>
         <button className={s.button} type="submit">

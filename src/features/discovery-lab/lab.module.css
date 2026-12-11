@@ -69,6 +69,7 @@
 .choices label { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; border: 1px solid #869187; border-radius: .6rem; padding: .45rem .8rem; cursor: pointer; }
 .choices input { accent-color: var(--ink); width: 1rem; height: 1rem; flex: none; }
 .choices label:has(:checked) { background: var(--wash); border-color: var(--ink); }
+.choices label:has(:focus-visible) { outline: 3px solid #145fa6; outline-offset: 3px; }
 .actions { margin-top: 1.35rem; }
 .actions button { cursor: pointer; }
 .reset { min-height: 44px; padding-inline: .6rem; text-decoration: underline; text-underline-offset: .18em; }

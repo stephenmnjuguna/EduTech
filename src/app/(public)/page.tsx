@@ -59,7 +59,7 @@ export default function HomePage() {
               <p className={s.kicker}>{activity.id}</p>
               <h2 id={`${activity.id}-title`}>{activity.title}</h2>
               <p>{activity.objective}</p>
-              <p>{activity.instruction}</p>
+              <p id={`${activity.id}-instruction`}>{activity.instruction}</p>
               {activity.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
               <details><summary>Try it away from the screen</summary><p>{activity.extension}</p></details>
             </div>
