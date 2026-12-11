@@ -2,9 +2,18 @@ import { expect, test } from "@playwright/test";
 
 test("a signed-out visitor can choose a pathway, play by keyboard and reset", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Discovery Lab" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Small discoveries\. Extraordinary possibilities\./i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Discovery Lab" })).toBeVisible();
   await page.getByRole("link", { name: "Choose an activity" }).click();
   await expect(page).toHaveURL(/#activities$/);
+  await page.locator('#pathways a[href="#activities"]').first().click();
+  await expect(page).toHaveURL(/#activities$/);
+  await page.locator('#lab-preview a[href="#build"]').click();
+  await expect(page).toHaveURL(/#build$/);
+  await expect(page.locator("#build")).toBeInViewport();
+  await page.locator('#guidance a[href="/courses"]').click();
+  await expect(page).toHaveURL(/\/courses$/);
+  await page.goto("/");
   const paths = page.getByRole("navigation", { name: "Discovery pathways" });
   for (const id of ["discover", "explore", "build", "create"]) {
     await paths.getByRole("link", { name: new RegExp(id, "i") }).click();

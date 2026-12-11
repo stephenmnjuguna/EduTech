@@ -75,18 +75,39 @@
 .reset { min-height: 44px; padding-inline: .6rem; text-decoration: underline; text-underline-offset: .18em; }
 .feedback:not(:empty) { border-left: .25rem solid var(--edge); margin-top: 1rem; padding: .65rem .85rem; background: var(--wash); }
 .note { margin-top: 1rem; font-size: .92rem; }
+.landingSection { --edge: #4d7364; --wash: #cae2d3; padding-block: clamp(2rem, 4.5vw, 4rem); border-bottom: 1px solid var(--line); }
+.landingSection h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); margin-block: .65rem 1rem; }
+.hero h1 { font-size: clamp(2.4rem, 10vw, 6.35rem); }
+.sectionIntro { max-width: 62ch; margin-top: .5rem; }
+.pathwayGrid, .domainGrid, .previewGrid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pathwayCard, .previewCard { display: block; height: 100%; min-height: 44px; border: 1px solid var(--line); border-top: 5px solid var(--edge); border-radius: .8rem; background: #fffdf7; padding: 1rem .9rem; }
+.cardStage { display: block; font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
+.cardTitle, .previewTitle { display: block; font: 650 1.15rem var(--font-display); margin-top: .45rem; }
+.cardBody, .previewBody { display: block; font-size: .95rem; margin-top: .4rem; }
+.cardAction { display: inline-block; margin-top: .85rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.domainCard { border: 1px solid var(--line); border-radius: .8rem; background: #fffdf7; padding: 1rem .9rem; }
+.domainCard h3 { font: 650 1.1rem var(--font-display); margin-bottom: .4rem; }
+.howGrid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 1.25rem 0 1rem; }
+.howPanel { border: 1px solid var(--line); border-radius: .8rem; background: #fffdf7; padding: 1rem 1.1rem; }
+.howPanel h3 { font: 650 1.1rem var(--font-display); margin-bottom: .5rem; }
+.howPanel ul { padding-left: 1.2rem; display: grid; gap: .35rem; }
+.textLink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .footer { justify-content: space-between; gap: .8rem; padding-block: 1.5rem; font-size: .9rem; }
 .footer a { text-decoration: underline; }
 @media (hover: hover) {
   .button:hover { background: #305949; }
   .paths a:hover { background: var(--wash); border-color: var(--edge); }
+  .pathwayCard:hover, .previewCard:hover { background: var(--wash); border-color: var(--edge); }
   .bar a:hover, .reset:hover { text-decoration: underline; text-underline-offset: .18em; }
 }
 @media (min-width: 50rem) and (max-width: 69rem) {
   .paths { grid-template-columns: repeat(2, 1fr); }
+  .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 50rem) {
   .paths { grid-template-columns: repeat(2, 1fr); }
+  .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
+  .howGrid { grid-template-columns: 1fr; }
   .hero { gap: 1.5rem; }
   .station { grid-template-columns: 1fr; }
 }
@@ -97,6 +118,7 @@
   .hero { grid-template-columns: 1fr; }
   .art { max-width: 30rem; }
   .paths { gap: .5rem; }
+  .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: 1fr; }
   .paths a { grid-template-columns: 1fr auto; gap: .55rem; align-items: start; }
   .paths a > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .paths a > svg { justify-self: end; }
